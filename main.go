@@ -1,6 +1,10 @@
 package main
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+	"os"
+)
 
 //PART 1 FUNCTIONS
 
@@ -120,4 +124,30 @@ func Compose(f func(int) int, g func(int) int) func(int) int {
 	return func(x int) int {
 		return f(g(x))
 	}
+}
+
+// PART 4 FUNCTIONS
+func ExploreProcess() {
+	// A process ID uniquely identifies a running program in the OS
+	currentPID := os.Getpid()
+	fmt.Println("=== Process Information ===")
+	fmt.Println("Current Process ID:", currentPID)
+
+	// The parent process is the process that started this program
+	parentPID := os.Getppid()
+	fmt.Println("Parent Process ID:", parentPID)
+
+	data := []int{1, 2, 3, 4, 5}
+
+	fmt.Printf("Memory address of slice: %p\n", &data)
+
+	fmt.Printf("Memory address of first element: %p\n", &data[0])
+
+	fmt.Println("Note: Other processes cannot access these memory addresses due to process isolation.")
+	// Process isolation means each process has its own memory space
+	// One process cannot directly read/write another process's memory
+}
+
+func main() {
+	ExploreProcess()
 }
