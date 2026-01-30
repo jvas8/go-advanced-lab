@@ -162,3 +162,123 @@ func TestMakeAccumulator(t *testing.T) {
 		t.Errorf("after second add, get() = %d, want 130", get())
 	}
 }
+
+// PART 3 TESTING
+func TestApply(t *testing.T) {
+	nums := []int{1, 2, 3, 4}
+
+	tests := []struct {
+		name  string
+		input []int
+		op    func(int) int
+		want  []int
+	}{
+		{name: "square", input: nums, op: func(x int) int { return x * x }, want: []int{1, 4, 9, 16}},
+		{name: "double", input: nums, op: func(x int) int { return x * 2 }, want: []int{2, 4, 6, 8}},
+		{name: "negate", input: nums, op: func(x int) int { return -x }, want: []int{-1, -2, -3, -4}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := Apply(tt.input, tt.op)
+			for i := range got {
+				if got[i] != tt.want[i] {
+					t.Errorf("Apply() = %v, want %v", got, tt.want)
+				}
+			}
+		})
+	}
+}
+
+func TestFilter(t *testing.T) {
+	nums := []int{-2, -1, 0, 1, 2, 3, 12}
+
+	tests := []struct {
+		name      string
+		input     []int
+		predicate func(int) bool
+		want      []int
+	}{
+		{name: "even numbers", input: nums, predicate: func(x int) bool { return x%2 == 0 }, want: []int{-2, 0, 2, 12}},
+		{name: "positive numbers", input: nums, predicate: func(x int) bool { return x > 0 }, want: []int{1, 2, 3, 12}},
+		{name: "greater than 10", input: nums, predicate: func(x int) bool { return x > 10 }, want: []int{12}},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := Filter(tt.input, tt.predicate)
+			if len(got) != len(tt.want) {
+				t.Errorf("Filter() length = %d, want %d", len(got), len(tt.want))
+				return
+			}
+			for i := range got {
+				if got[i] != tt.want[i] {
+					t.Errorf("Filter() = %v, want %v", got, tt.want)
+				}
+			}
+		})
+	}
+}
+
+func TestReduce(t *testing.T) {
+	nums := []int{1, 2, 3, 4}
+
+	tests := []struct {
+		name    string
+		input   []int
+		initial int
+		op      func(int, int) int
+		want    int
+	}{
+		{name: "sum", input: nums, initial: 0, op: func(a, b int) int { return a + b }, want: 10},
+		{name: "product", input: nums, initial: 1, op: func(a, b int) int { return a * b }, want: 24},
+		{name: "max", input: nums, initial: nums[0], op: func(a, b int) int {
+			if b > a {
+				return b
+			}
+			return a
+		}, want: 4},
+		{name: "min", input: nums, initial: nums[0], op: func(a, b int) int {
+			if b < a {
+				return b
+			}
+			return a
+		}, want: 1},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := Reduce(tt.input, tt.initial, tt.op)
+			if got != tt.want {
+				t.Errorf("Reduce() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCompose(t *testing.T) {
+	addTwo := func(x int) int { return x + 2 }
+	double := func(x int) int { return x * 2 }
+	negate := func(x int) int { return -x }
+
+	tests := []struct {
+		name  string
+		f, g  func(int) int
+		input int
+		want  int
+	}{
+		{name: "double then addTwo", f: addTwo, g: double, input: 5, want: 12}, // f(g(x)) → addTwo(double(5)) = 12
+		{name: "addTwo then double", f: double, g: addTwo, input: 5, want: 14}, // f(g(x)) → double(addTwo(5)) = 14
+		{name: "negate then double", f: double, g: negate, input: 3, want: -6}, // double(negate(3)) = -6
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			composed := Compose(tt.f, tt.g)
+			got := composed(tt.input)
+			if got != tt.want {
+				t.Errorf("Compose() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}
