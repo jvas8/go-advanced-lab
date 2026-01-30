@@ -2,6 +2,7 @@ package main
 
 import "testing"
 
+// PART 1 TESTING
 func TestFactorial(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -92,5 +93,72 @@ func TestPower(t *testing.T) {
 				t.Errorf("Power() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+// PART 2 TESTING
+func TestMakeCounter(t *testing.T) {
+	counter1 := MakeCounter(0)
+	counter2 := MakeCounter(10)
+
+	if counter1() != 1 {
+		t.Errorf("counter1 first call = %d, want 1", counter1())
+	}
+
+	if counter1() != 2 {
+		t.Errorf("counter1 second call = %d, want 2", counter1())
+	}
+
+	if counter2() != 11 {
+		t.Errorf("counter2 first call = %d, want 11", counter2())
+	}
+
+	if counter1() != 3 {
+		t.Errorf("counter1 third call = %d, want 3", counter1())
+	}
+}
+
+func TestMakeMultiplier(t *testing.T) {
+	tests := []struct {
+		name   string
+		factor int
+		input  int
+		want   int
+	}{
+		{name: "double 5", factor: 2, input: 5, want: 10},
+		{name: "triple 4", factor: 3, input: 4, want: 12},
+		{name: "multiply by zero", factor: 0, input: 10, want: 0},
+		{name: "negative factor", factor: -2, input: 3, want: -6},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			mult := MakeMultiplier(tt.factor)
+			got := mult(tt.input)
+
+			if got != tt.want {
+				t.Errorf("MakeMultiplier(%d)(%d) = %d, want %d",
+					tt.factor, tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMakeAccumulator(t *testing.T) {
+	add, sub, get := MakeAccumulator(100)
+
+	add(50)
+	if get() != 150 {
+		t.Errorf("after add, get() = %d, want 150", get())
+	}
+
+	sub(30)
+	if get() != 120 {
+		t.Errorf("after subtract, get() = %d, want 120", get())
+	}
+
+	add(10)
+	if get() != 130 {
+		t.Errorf("after second add, get() = %d, want 130", get())
 	}
 }
