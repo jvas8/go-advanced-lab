@@ -282,3 +282,50 @@ func TestCompose(t *testing.T) {
 		})
 	}
 }
+
+// PART 5 TESTS
+func TestSwapValues(t *testing.T) {
+	tests := []struct {
+		name         string
+		a, b         int
+		wantA, wantB int
+	}{
+		{name: "swap 1 and 2", a: 1, b: 2, wantA: 2, wantB: 1},
+		{name: "swap same values", a: 5, b: 5, wantA: 5, wantB: 5},
+		{name: "swap negatives", a: -3, b: 7, wantA: 7, wantB: -3},
+		{name: "swap zero", a: 0, b: 9, wantA: 9, wantB: 0},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gotA, gotB := SwapValues(tt.a, tt.b)
+			if gotA != tt.wantA || gotB != tt.wantB {
+				t.Errorf("SwapValues(%d, %d) = (%d, %d), want (%d, %d)", tt.a, tt.b, gotA, gotB, tt.wantA, tt.wantB)
+			}
+		})
+	}
+}
+
+func TestSwapPointers(t *testing.T) {
+	tests := []struct {
+		name         string
+		a, b         int
+		wantA, wantB int
+	}{
+		{name: "swap 1 and 2", a: 1, b: 2, wantA: 2, wantB: 1},
+		{name: "swap same values", a: 5, b: 5, wantA: 5, wantB: 5},
+		{name: "swap negatives", a: -3, b: 7, wantA: 7, wantB: -3},
+		{name: "swap zero", a: 0, b: 9, wantA: 9, wantB: 0},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			a := tt.a
+			b := tt.b
+			SwapPointers(&a, &b)
+			if a != tt.wantA || b != tt.wantB {
+				t.Errorf("SwapPointers(%d, %d) = (%d, %d), want (%d, %d)", tt.a, tt.b, a, b, tt.wantA, tt.wantB)
+			}
+		})
+	}
+}

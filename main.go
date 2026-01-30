@@ -148,6 +148,43 @@ func ExploreProcess() {
 	// One process cannot directly read/write another process's memory
 }
 
+// PART 5 FUNCTIONS
+func DoubleValue(x int) {
+	x = x * x
+	// It will NOT modify the original value because x is passed by value.
+	// A copy of the original variable is created, and only the copy is changed.
+}
+
+func DoublePointer(x *int) {
+	*x = *x * *x
+	// It WILL modify the original value because a pointer to the variable was passed.
+	// The function changes the value at the memory address of the original variable.
+
+}
+func CreateOnStack() int {
+	a := 67
+	return a
+	//This variable stays on the stack
+}
+
+func CreateOnHeap() *int {
+	b := 18
+	return &b
+	//This variable escapes to the heap
+}
+
+func SwapValues(a, b int) (int, int) {
+	temp := a
+	a = b
+	b = temp
+	return a, b
+}
+func SwapPointers(a, b *int) {
+	temp := *a
+	*a = *b
+	*b = temp
+}
+
 func main() {
 	ExploreProcess()
 }
