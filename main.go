@@ -130,7 +130,7 @@ func Compose(f func(int) int, g func(int) int) func(int) int {
 func ExploreProcess() {
 	// A process ID uniquely identifies a running program in the OS
 	currentPID := os.Getpid()
-	fmt.Println("=== Process Information ===")
+	fmt.Println("Process Information")
 	fmt.Println("Current Process ID:", currentPID)
 
 	// The parent process is the process that started this program
@@ -185,6 +185,115 @@ func SwapPointers(a, b *int) {
 	*b = temp
 }
 
+func AnalyzeEscape() {
+	fmt.Println("=== Escape Analysis Experiment ===")
+
+	stackValue := CreateOnStack()
+	fmt.Println("Value returned from CreateOnStack():", stackValue)
+
+	heapPointer := CreateOnHeap()
+	fmt.Println("Value returned from CreateOnHeap():", *heapPointer)
+
+	//The local variable inside CreateOnHeap() escaped to the heap.
+	//The local variable inside CreateOnStack() stayed on the stack.
+
+	// In CreateOnHeap(), we returned a pointer to a local variable.
+	// Go's compiler detects that this variable must survive after the
+	// function returns, so it allocates it on the heap.
+
+	//In CreateOnStack(), we returned the value itself (not a pointer),
+	//so the value can safely be copied and the original variable stays on the stack.
+
+	//"Escapes to heap" means the variable is stored in heap memory
+	//instead of the stack so that it exists beyond the function's lifetime.
+}
+
 func main() {
+	// 1. Process Information
+	fmt.Println("Process Information")
 	ExploreProcess()
+
+	// 2. Math Operations Demo
+	fmt.Println("\nMath Operations")
+
+	numsFactorial := []int{0, 5, 10}
+	for _, n := range numsFactorial {
+		if result, err := Factorial(n); err != nil {
+			fmt.Printf("Factorial(%d) error: %v\n", n, err)
+		} else {
+			fmt.Printf("Factorial(%d) = %d\n", n, result)
+		}
+	}
+
+	numsPrime := []int{17, 20, 25}
+	for _, n := range numsPrime {
+		if isP, err := IsPrime(n); err != nil {
+			fmt.Printf("IsPrime(%d) error: %v\n", n, err)
+		} else {
+			fmt.Printf("IsPrime(%d) = %t\n", n, isP)
+		}
+	}
+
+	powers := []struct {
+		base, exp int
+	}{
+		{2, 8},
+		{5, 3},
+	}
+	for _, p := range powers {
+		if result, err := Power(p.base, p.exp); err != nil {
+			fmt.Printf("Power(%d, %d) error: %v\n", p.base, p.exp, err)
+		} else {
+			fmt.Printf("Power(%d, %d) = %d\n", p.base, p.exp, result)
+		}
+	}
+
+	// 3. Closure Demo
+	fmt.Println("\nClosure Demonstration")
+
+	counter1 := MakeCounter(0)
+	counter2 := MakeCounter(100)
+
+	fmt.Println("Counter1:", counter1())
+	fmt.Println("Counter1:", counter1())
+	fmt.Println("Counter2:", counter2())
+	fmt.Println("Counter2:", counter2())
+	fmt.Println("Counter1:", counter1())
+
+	doubler := MakeMultiplier(2)
+	tripler := MakeMultiplier(3)
+	num := 5
+	fmt.Printf("Doubler(%d) = %d\n", num, doubler(num))
+	fmt.Printf("Tripler(%d) = %d\n", num, tripler(num))
+
+	// 4. Higher-Order Functions Demo
+	fmt.Println("\nHigher-Order Functions")
+
+	slice := []int{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
+	fmt.Println("Original:", slice)
+
+	squared := Apply(slice, func(x int) int { return x * x })
+	fmt.Println("Squared:", squared)
+
+	evens := Filter(slice, func(x int) bool { return x%2 == 0 })
+	fmt.Println("Even numbers:", evens)
+
+	sum := Reduce(slice, 0, func(acc, curr int) int { return acc + curr })
+	fmt.Println("Sum of original slice:", sum)
+
+	doubleThenAdd10 := Compose(func(x int) int { return x + 10 }, func(x int) int { return x * 2 })
+	fmt.Println("Compose double then add 10 on 5:", doubleThenAdd10(5))
+
+	// 5. Pointer Demo
+	fmt.Println("\nPointer Demonstration")
+
+	a, b := 5, 10
+	fmt.Printf("Before SwapValues: a=%d, b=%d\n", a, b)
+	a1, b1 := SwapValues(a, b)
+	fmt.Printf("After SwapValues: a=%d, b=%d (originals unchanged)\n", a, b)
+	fmt.Printf("Returned swapped values: a=%d, b=%d\n", a1, b1)
+
+	fmt.Printf("Before SwapPointers: a=%d, b=%d\n", a, b)
+	SwapPointers(&a, &b)
+	fmt.Printf("After SwapPointers: a=%d, b=%d (originals changed)\n", a, b)
 }
