@@ -329,3 +329,41 @@ func TestSwapPointers(t *testing.T) {
 		})
 	}
 }
+
+// BONUS TEST
+func TestMakeMemoizedFactorial(t *testing.T) {
+	fact := MakeMemoizedFactorial()
+
+	tests := []struct {
+		name    string
+		input   int
+		want    int
+		wantErr bool
+	}{
+		{name: "factorial 0", input: 0, want: 1, wantErr: false},
+		{name: "factorial 1", input: 1, want: 1, wantErr: false},
+		{name: "factorial 5", input: 5, want: 120, wantErr: false},
+		{name: "factorial 10", input: 10, want: 3628800, wantErr: false},
+		{name: "negative input", input: -3, want: 0, wantErr: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got1, err1 := fact(tt.input)
+			got2, err2 := fact(tt.input)
+
+			if (err1 != nil) != tt.wantErr {
+				t.Errorf("First call: Factorial(%d) error = %v, wantErr %v", tt.input, err1, tt.wantErr)
+			}
+			if (err2 != nil) != tt.wantErr {
+				t.Errorf("Second call: Factorial(%d) error = %v, wantErr %v", tt.input, err2, tt.wantErr)
+			}
+			if got1 != tt.want {
+				t.Errorf("First call: Factorial(%d) = %d, want %d", tt.input, got1, tt.want)
+			}
+			if got2 != tt.want {
+				t.Errorf("Second call: Factorial(%d) = %d, want %d (cache test)", tt.input, got2, tt.want)
+			}
+		})
+	}
+}

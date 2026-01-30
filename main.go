@@ -208,6 +208,52 @@ func AnalyzeEscape() {
 	//instead of the stack so that it exists beyond the function's lifetime.
 }
 
+// BONUS FUNCTIONS
+func MakeMemoizedFactorial() func(int) (int, error) {
+	cache := map[int]int{}
+
+	return func(n int) (int, error) {
+		if n < 0 {
+			return 0, errors.New("factorial is not defined for negative numbers")
+		}
+
+		if val, ok := cache[n]; ok {
+			return val, nil
+		}
+
+		result := 1
+		for i := 1; i <= n; i++ {
+			result *= i
+		}
+
+		cache[n] = result
+		return result, nil
+	}
+}
+
+func Pipeline(nums []int, operations ...func(int) int) []int {
+	result := make([]int, len(nums))
+	copy(result, nums)
+
+	for _, op := range operations {
+		for i := range result {
+			result[i] = op(result[i])
+		}
+	}
+
+	return result
+}
+
+func TryAll(operations []func() error) []error {
+	errorsSlice := make([]error, len(operations))
+
+	for i, op := range operations {
+		errorsSlice[i] = op()
+	}
+
+	return errorsSlice
+}
+
 func main() {
 	// 1. Process Information
 	fmt.Println("Process Information")
